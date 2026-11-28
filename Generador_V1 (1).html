@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Generador de notas técnicas</title>
+<style>
+:root{--bg:#0b1120;--panel:#151f32;--field:#0d1728;--line:#2b3b55;--text:#edf3ff;--muted:#9aabc4;--accent:#35c6a1;--accent2:#20a987;--danger:#e87979}
+*{box-sizing:border-box}body{margin:0;padding:22px;background:linear-gradient(145deg,#09111f,#101b2d);color:var(--text);font:15px system-ui,Arial,sans-serif}
+.app{max-width:920px;margin:auto;display:grid;gap:16px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 28px #0003}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}h1{margin:0;font-size:1.5rem}h2{font-size:1rem;margin:0 0 15px;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}.sub,.hint{color:var(--muted);font-size:.88rem;margin:5px 0 0}
+.pill{padding:7px 12px;border-radius:99px;background:#173e3b;color:#9cf1dc;font-weight:700;font-size:.8rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+label{display:block;font-size:.82rem;font-weight:650;color:#c8d5e8;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--text);padding:11px 12px;font:inherit;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #35c6a155;border-color:var(--accent)}
+select#tecnologia{border:2px solid var(--accent);font-weight:800}
+textarea{min-height:320px;resize:vertical;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:9px;padding:12px 16px;font-weight:800;cursor:pointer}
+.primary{background:var(--accent);color:#06231c}.secondary{background:#26354c;color:var(--text);border:1px solid var(--line)}.danger{background:#492a36;color:#ffdce3}
+.hidden{display:none!important}.section-note{padding:11px 13px;border:1px solid #28584f;background:#102d2b;border-radius:10px;color:#b9f2e5;font-size:.88rem;margin-bottom:14px}
+@media(max-width:620px){body{padding:12px}.grid,.grid3{grid-template-columns:1fr}.hero,.card{padding:16px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero">
+ <div><h1>Generador de notas de instalación</h1><p class="sub">Plantillas independientes para DOCSIS y FTTH.</p></div>
+ <span class="pill" id="techBadge">FTTH · Fibra óptica</span>
+</header>
+
+<section class="card">
+<h2>1. Tecnología y tipo de trabajo</h2>
+<div class="grid">
+ <div><label for="tecnologia">Tecnología</label><select id="tecnologia"><option value="FTTH">FTTH · Fibra óptica</option><option value="DOCSIS">DOCSIS · HFC / coaxial</option></select></div>
+ <div><label for="servicio">Servicio / plantilla</label><select id="servicio">
+ <option value="COMBO">Instalación básica · TV + Internet</option>
+ <option value="TV">Solo TV / CATV</option>
+ <option value="INTERNET">Solo Internet</option>
+ <option value="EMP_TV">Empaqueta TV</option>
+ <option value="EMP_NET">Empaqueta Internet</option>
+ </select></div>
+</div>
+<p class="hint" id="techHint"></p>
+</section>
+
+<section class="card">
+<h2>2. Identificación y paquete</h2>
+<div class="grid">
+ <div><label for="precinto">Precinto</label><input id="precinto" placeholder="Número de precinto"></div>
+ <div id="napWrap"><label for="nap">Caja / Mufla / Nemónico NAP</label><input id="nap" placeholder="Identificación de NAP"></div>
+ <div id="planWrap"><label for="planTv">Plan o paquete de TV</label><input id="planTv" value="BASICO + 1"></div>
+ <div id="velWrap"><label for="velocidad">Velocidad de Internet (MB)</label><input id="velocidad" placeholder="Ej. 300"></div>
+ <div id="ubicacionEquipoWrap"><label for="ubicacionEquipo">Ubicación de equipo</label><input id="ubicacionEquipo" placeholder="Ej. sala, habitación"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>3. Cableado y puntas de cable</h2>
+<div class="section-note" id="cableHint"></div>
+<div class="grid">
+ <div id="dropWrap" class="cable-group"><label>Fibra Drop (metros)</label><div class="grid"><div><label for="dropInicio">Punta inicial</label><input id="dropInicio" type="number" min="0" step="0.01" placeholder="Metros iniciales"></div><div><label for="dropFinal">Punta final / sobrante</label><input id="dropFinal" type="number" min="0" step="0.01" placeholder="Metros sobrantes"></div></div><p class="hint" id="dropTotal">Total utilizado: 0 m</p></div>
+ <div id="rg6WhiteWrap" class="cable-group"><label>RG6 blanco (metros)</label><div class="grid"><div><label for="rg6bInicio">Punta inicial</label><input id="rg6bInicio" type="number" min="0" step="0.01" placeholder="Metros iniciales"></div><div><label for="rg6bFinal">Punta final / sobrante</label><input id="rg6bFinal" type="number" min="0" step="0.01" placeholder="Metros sobrantes"></div></div><p class="hint" id="rg6bTotal">Total utilizado: 0 m</p></div>
+ <div id="rg6BlackWrap" class="cable-group"><label>RG6 negro (metros)</label><div class="grid"><div><label for="rg6nInicio">Punta inicial</label><input id="rg6nInicio" type="number" min="0" step="0.01" placeholder="Metros iniciales"></div><div><label for="rg6nFinal">Punta final / sobrante</label><input id="rg6nFinal" type="number" min="0" step="0.01" placeholder="Metros sobrantes"></div></div><p class="hint" id="rg6nTotal">Total utilizado: 0 m</p></div>
+ <div id="utpWrap" class="cable-group"><label>UTP Cat 6 (metros)</label><div class="grid"><div><label for="utpInicio">Punta inicial</label><input id="utpInicio" type="number" min="0" step="0.01" placeholder="Metros iniciales"></div><div><label for="utpFinal">Punta final / sobrante</label><input id="utpFinal" type="number" min="0" step="0.01" placeholder="Metros sobrantes"></div></div><p class="hint" id="utpTotal">Total utilizado: 0 m</p></div>
+</div>
+</section>
+
+<section class="card" id="docsisCard">
+<h2>4. Niveles de señal DOCSIS</h2>
+<div class="section-note">En DOCSIS se registran los niveles de recepción, transmisión y relación señal/ruido. No se solicita potencia óptica.</div>
+<div class="grid3">
+ <div><label for="rx">RX (dBmV)</label><input id="rx" placeholder="Ej. -4.5"></div>
+ <div><label for="tx">TX (dBmV)</label><input id="tx" placeholder="Ej. 42.0"></div>
+ <div><label for="snr">SNR (dB)</label><input id="snr" placeholder="Ej. 38.2"></div>
+</div>
+</section>
+
+<section class="card" id="ftthCard">
+<h2>4. Potencia óptica FTTH</h2>
+<div class="section-note">En FTTH se registra la potencia óptica recibida. Los campos RX, TX y SNR de DOCSIS no se mezclan con esta tecnología.</div>
+<div class="grid">
+ <div><label for="potencia">Potencia óptica (dBm)</label><input id="potencia" value="-6" placeholder="Ej. -6 dBm"></div>
+
+</div>
+</section>
+
+<section class="card">
+<h2>5. Equipo y configuración</h2>
+<div class="grid">
+ <div><label for="equipo">Equipo instalado / modelo</label><input id="equipo" value="CDATA WIFI 6"></div>
+ <div id="macWrap"><label for="mac">MAC</label><input id="mac" placeholder="MAC del equipo"></div>
+ <div id="macInstWrap" class="hidden"><label for="macInst">MAC instalada</label><input id="macInst"></div>
+ <div id="macAntWrap" class="hidden"><label for="macAnt">MAC anterior</label><input id="macAnt"></div>
+ <div id="ssidWrap"><label for="ssid">Nombre de red (SSID)</label><input id="ssid"></div>
+ <div id="passWrap"><label for="clave">Clave Wi-Fi</label><input id="clave"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>6. Validación y cierre</h2>
+<div class="grid">
+ <div><label for="senal">Señal / observación de señal</label><input id="senal"></div>
+ <div><label for="navegacion">Navegación / prueba de servicio</label><select id="navegacion"><option value="OK">OK</option><option value="NO OK">NO OK</option><option value="No aplica">No aplica</option></select></div>
+ <div><label for="ruta">Aceptación de ruta y puntos</label><select id="ruta"><option value="Cliente acepta ruta de cable y ubicación de puntos">Cliente acepta ruta de cable y ubicación de puntos</option><option value="Cliente acepta ruta de cable">Cliente acepta ruta de cable</option><option value="Cliente acepta ruta de fibra">Cliente acepta ruta de fibra</option><option value="Pendiente de aceptación">Pendiente de aceptación</option></select></div>
+ <div><label for="apoyo">Apoyo técnico</label><input id="apoyo"></div>
+ <div><label for="atiende">Atiende</label><input id="atiende"></div>
+ <div><label for="notas">Notas adicionales</label><input id="notas"></div>
+</div>
+<div class="actions"><button class="primary" id="copyTop" type="button">COPIAR NOTA</button><button class="secondary" id="clearTop" type="button">LIMPIAR FORMULARIO</button></div>
+<label for="salida">Nota generada</label><textarea id="salida" readonly></textarea>
+<div class="actions"><button class="primary" id="copyBottom" type="button">COPIAR NOTA</button><button class="secondary" id="clearBottom" type="button">LIMPIAR FORMULARIO</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fields=['precinto','nap','planTv','velocidad','ubicacionEquipo','dropInicio','dropFinal','rg6bInicio','rg6bFinal','rg6nInicio','rg6nFinal','utpInicio','utpFinal','rx','tx','snr','potencia','equipo','mac','macInst','macAnt','ssid','clave','senal','navegacion','ruta','apoyo','atiende','notas'];
+const get=(id,def='--')=>(($(id)?.value||'').trim()||def);
+const show=(id,yes)=>$(id).classList.toggle('hidden',!yes);
+function update(){
+ const tech=$('tecnologia').value, service=$('servicio').value, ft=tech==='FTTH';
+ $('techBadge').textContent=ft?'FTTH · Fibra óptica':'DOCSIS · HFC / coaxial';
+ $('techHint').textContent=ft?'FTTH: fibra drop, potencia óptica en dBm, ONT y configuración Wi-Fi.':'DOCSIS: red coaxial, RG6 blanco/negro y niveles RX, TX y SNR.';
+ $('cableHint').textContent=ft?'FTTH: se habilitan Fibra Drop, RG6 blanco y UTP Cat 6. RG6 negro no se incluye.':'DOCSIS: se habilitan RG6 blanco, RG6 negro y UTP Cat 6. No se solicita Fibra Drop.';
+ show('napWrap',ft); show('dropWrap',ft); show('rg6BlackWrap',!ft);
+ show('docsisCard',!ft); show('ftthCard',ft);
+ show('macWrap',!ft); show('macInstWrap',ft && (service==='EMP_TV'||service==='EMP_NET'));
+ show('macAntWrap',ft && (service==='EMP_TV'||service==='EMP_NET'));
+ show('ssidWrap',ft && service!=='TV'); show('passWrap',ft && service!=='TV');
+ show('ubicacionEquipoWrap',true);
+ show('planWrap',service!=='INTERNET'); show('velWrap',service!=='TV');
+ $('potencia').parentElement.classList.toggle('hidden',!ft);
+ if(!ft){$('ruta').value='Cliente acepta ruta de cable y ubicación de puntos';}
+ else {$('ruta').value='Cliente acepta ruta de fibra';}
+ render();
+}
+function cableUsed(startId,endId){
+ const start=parseFloat($(startId).value), end=parseFloat($(endId).value);
+ if(!Number.isFinite(start) && !Number.isFinite(end)) return '--';
+ const a=Number.isFinite(start)?start:0, b=Number.isFinite(end)?end:0;
+ return Math.max(0,a-b).toFixed(2).replace(/\.00$/,'');
+}
+function updateCableTotals(){
+ const groups=[['dropInicio','dropFinal','dropTotal'],['rg6bInicio','rg6bFinal','rg6bTotal'],['rg6nInicio','rg6nFinal','rg6nTotal'],['utpInicio','utpFinal','utpTotal']];
+ groups.forEach(([a,b,out])=>{const x=parseFloat($(a).value),y=parseFloat($(b).value);const total=(Number.isFinite(x)?x:0)-(Number.isFinite(y)?y:0);$(out).textContent='Total utilizado: '+(Math.max(0,total).toFixed(2).replace(/\.00$/,''))+' m'+(Number.isFinite(x)&&Number.isFinite(y)&&y>x?' · Revisa: el sobrante supera la punta inicial':'');});
+}
+function render(){
+ updateCableTotals();
+ const tech=$('tecnologia').value, s=$('servicio').value, ft=tech==='FTTH';
+ const lines=[];
+ lines.push(`// TECNOLOGÍA: ${tech} //`);
+ lines.push(`// SERVICIO: ${{COMBO:'INSTALACIÓN BÁSICA TV + INTERNET',TV:'SOLO TV / CATV',INTERNET:'SOLO INTERNET',EMP_TV:'EMPAQUETA TV',EMP_NET:'EMPAQUETA INTERNET'}[s]} //`);
+ lines.push(`//-PRECINTO: ${get('precinto')}-//`);
+ if(ft) lines.push(`//-CAJA O MUFLA NAP / NEMÓNICO: ${get('nap')}-//`);
+ if(s!=='INTERNET') lines.push(`//-SE INSTALA ${get('planTv','BASICO + 1')}-//`);
+ if(s!=='TV') lines.push(`//-INTERNET: @ ${get('velocidad')} MB-//`);
+ lines.push('//-PUNTAS DE CABLE-//');
+ if(ft) lines.push(`FIBRA DROP: ${cableUsed('dropInicio','dropFinal')} m`);
+ lines.push(`RG6 BLANCO: ${cableUsed('rg6bInicio','rg6bFinal')} m`);
+ if(!ft) lines.push(`RG6 NEGRO: ${cableUsed('rg6nInicio','rg6nFinal')} m`);
+ lines.push(`UTP CAT 6: ${cableUsed('utpInicio','utpFinal')} m`);
+ if(s!=='TV'){
+   if(ft){
+    lines.push(`//-SE INSTALA ONT: ${get('equipo')}-//`);
+    if(s==='EMP_TV'||s==='EMP_NET'){lines.push(`MAC INSTALADA: ${get('macInst')}`);lines.push(`MAC ANTERIOR: ${get('macAnt')}`);}
+    else lines.push(`MAC: ${get('mac')}`);
+    lines.push(`NOMBRE RED: ${get('ssid')}`);lines.push(`CLAVE: ${get('clave')}`);
+   }else{
+    lines.push(`//-EQUIPO / CABLEMÓDEM: ${get('equipo')}-//`);lines.push(`MAC: ${get('mac')}`);
+   }
+ }
+ if(ft){
+   lines.push(`//-SE DEJA POTENCIA ÓPTICA: ${get('potencia')} dBm-//`);
+
+ }else{
+   lines.push('//-NIVELES DOCSIS-//');
+   lines.push(`RX: ${get('rx')} dBmV`);lines.push(`TX: ${get('tx')} dBmV`);lines.push(`SNR: ${get('snr')} dB`);
+ }
+ lines.push(`//-UBICACIÓN DE EQUIPO: ${get('ubicacionEquipo')}-//`);
+ lines.push(`//-SEÑAL / OBSERVACIÓN: ${get('senal')}-//`);
+ if(s!=='TV') lines.push(`//-${ft?'NAVEGACIÓN':'PRUEBA DE INTERNET'}: ${get('navegacion')}-//`);
+ lines.push(`//-${get('ruta')}-//`);
+ lines.push('//-NOTAS-//');lines.push(get('notas'));
+ lines.push('//-APOYO TÉCNICO-//');lines.push(get('apoyo'));
+ lines.push('//-ATIENDE-//');lines.push(get('atiende'));
+ $('salida').value=lines.join('\n');
+}
+function clearAll(){
+ fields.forEach(id=>{const e=$(id);if(e)e.value='';});
+ $('planTv').value='BASICO + 1';$('equipo').value='CDATA WIFI 6';$('potencia').value='-6';
+ $('navegacion').value='OK';$('ruta').value='Cliente acepta ruta de cable y ubicación de puntos';
+ update();
+}
+async function copy(){
+ render();try{await navigator.clipboard.writeText($('salida').value);alert('Nota copiada al portapapeles.');}
+ catch(e){$('salida').focus();$('salida').select();document.execCommand('copy');alert('Nota copiada.');}
+}
+$('tecnologia').addEventListener('change',update);$('servicio').addEventListener('change',update);
+fields.forEach(id=>$(id)?.addEventListener('input',render));
+$('navegacion').addEventListener('change',render);$('ruta').addEventListener('change',render);
+['copyTop','copyBottom'].forEach(id=>$(id).addEventListener('click',copy));
+['clearTop','clearBottom'].forEach(id=>$(id).addEventListener('click',clearAll));
+update();
+</script>
+</body></html>
